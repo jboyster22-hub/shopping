@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1652c4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shopping">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Family shopping list</title>
+<meta name="claude:search" content="A shared family shopping list for phones in a cool blue and light grey style. Type or dictate items to add them; new items are saved to the catalogue for next time. Each item has a cartoon picture and a big tick box, grouped into supermarket sections; ticking an item removes it from everyone's live remaining list. Tabs: Remaining, Plan the shop and Basket, with a large-text option. Similar to a shared grocery checklist app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f7,#0c121b);--card:light-dark(#ffffff,#151d29);--ink:light-dark(#0f1c2e,#eef3fa);--mute:light-dark(#4f5f74,#a9b7c9);
+--line:light-dark(#d6dee9,#2a3648);--tile:light-dark(#e6eefb,#1c2a40);
+--blue:#1652c4;--blue2:light-dark(#1652c4,#7aa6f5);--sky:#4f8df5;--ok:light-dark(#1a7a50,#4fc48e);--warn:light-dark(#a33a1f,#ff8f73);
+--fs:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html.big{--fs:19px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 4px 18px rgba(10,40,100,.25)}
+.top{display:flex;align-items:center;gap:8px;max-width:720px;margin:0 auto}
+h1{font-size:1.25em;font-weight:800;margin:0;flex:1;line-height:1.1}
+.hb{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:6px 14px;color:#fff;font-weight:700;min-height:44px;font-size:.9em}
+.count{max-width:720px;margin:10px auto 0;display:flex;align-items:baseline;gap:10px}
+#big{font-size:3em;font-weight:800;line-height:1}
+#sub{font-size:.95em}
+.bar{max-width:720px;margin:10px auto 0;height:8px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden}
+#fill{height:100%;background:#fff;width:0;transition:width .4s}
+main{max-width:720px;margin:0 auto;padding:6px 12px 24px}
+#note{margin:12px 2px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:.9em;display:none}
+#note.on{display:block}
+h2{font-size:.85em;font-weight:700;color:var(--mute);margin:20px 6px 8px;display:flex;justify-content:space-between}
+h2 span{background:var(--tile);color:var(--blue2);border-radius:99px;padding:0 9px}
+.list{background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 12px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:1.06em;font-weight:600;transition:opacity .3s,transform .3s}
+.list>.row:first-child,.list>.wrap:first-child>.row,.list>.wrap:first-child{border-top:0}
+.row:active{background:var(--tile)}
+.pic{flex:none;width:46px;height:46px;border-radius:12px;background:var(--tile);display:grid;place-items:center;font-size:27px;line-height:1;position:relative}
+.box{flex:none;width:30px;height:30px;border:2.5px solid var(--mute);border-radius:50%;display:grid;place-items:center;margin-left:auto}
+.row.gone{opacity:0;transform:translateX(40px)}
+.row.gone .box,.row.on .box{background:var(--blue2);border-color:var(--blue2)}
+.row.gone .box::after,.row.on .box::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.pic.ok::after{content:"";position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;box-shadow:0 0 0 2px var(--card)}
+.nm{flex:1}
+.meta{font-size:.82em;color:var(--mute);font-weight:500}
+.undo{flex:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:700;min-height:44px;color:var(--blue2)}
+.del{flex:none;border:0;background:none;color:var(--warn);font-size:24px;width:48px;height:48px}
+.got{display:flex;flex-wrap:wrap;gap:8px;margin:14px 2px 0;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.got b{width:100%;font-size:.85em;color:var(--mute)}
+.got .pic{width:40px;height:40px;font-size:23px}
+.done{text-align:center;padding:40px 16px;background:var(--card);border-radius:16px;border:1px solid var(--line);margin-top:14px}
+.done b{display:block;font-size:1.7em;font-weight:800;color:var(--blue2)}
+.done p{color:var(--mute);margin-bottom:0}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:10px;overflow:hidden}
+summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;font-weight:700;font-size:1.06em;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary .pic{width:38px;height:38px;font-size:22px}
+summary span.c{margin-left:auto;font-weight:600;font-size:.8em;color:var(--blue2)}
+summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 6px;transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.wrap{display:flex;align-items:center;border-top:1px solid var(--line);padding-right:8px}
+.wrap .row{border-top:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tools input,.tools select{flex:1 1 160px;min-height:50px;border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--card);font-size:max(16px,1em)}
+.btn{min-height:50px;border:0;border-radius:12px;padding:8px 18px;background:var(--blue);color:#fff;font-weight:700}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.big{width:100%;margin-top:18px;font-size:1.06em}
+.btn:disabled{opacity:.55}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;background:none;min-height:66px;font-size:.8em;font-weight:700;color:var(--mute);display:grid;place-items:center;gap:2px;padding:6px 2px;line-height:1.15}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--blue2)}
+#fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:8px;min-height:58px;padding:0 22px 0 18px;border:0;border-radius:99px;background:var(--blue);color:#fff;font-weight:800;font-size:1em;box-shadow:0 8px 22px rgba(10,40,100,.35)}
+#fab svg,.mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sheet{position:fixed;inset:0;background:rgba(8,20,40,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.card{background:var(--card);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:min(720px,100%);max-height:92vh;overflow:auto}
+.card h3{margin:0 0 4px;font-size:1.35em}.card p{margin:0 0 12px;color:var(--mute)}
+.say{display:flex;gap:10px;align-items:stretch}
+.mic{flex:none;width:72px;border-radius:16px;border:0;background:var(--blue);color:#fff;display:grid;place-items:center}
+.mic svg{width:32px;height:32px}
+.mic.live{background:var(--warn);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,120,90,.25)}}
+textarea{flex:1;min-height:96px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);resize:vertical;font-size:max(16px,1em)}
+#partial{min-height:1.4em;color:var(--mute);font-style:italic;margin:6px 2px}
+.prev{margin-top:12px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.prow .nm{font-weight:700}
+.tag{font-size:.78em;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--tile);color:var(--blue2)}
+.tag.new{background:light-dark(#fff1d6,#3a2c10);color:light-dark(#7a4a00,#ffc864)}
+.prow select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:4px 8px;background:var(--bg);flex:1 1 100%}
+.prow .x{margin-left:auto;border:0;background:none;color:var(--warn);font-size:22px;width:44px;height:44px}
+.acts{display:flex;gap:8px;margin-top:14px}.acts .btn{flex:1}
+#pick .card{border-radius:22px;align-self:center;width:min(380px,94%)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.names button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:1.1em;font-weight:700}
+.names button[aria-pressed=true]{border-color:var(--blue2);color:var(--blue2)}
+.hint{color:var(--mute);font-size:.9em;margin:10px 4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(prefers-contrast:more){:root{--mute:light-dark(#2c3a4c,#d5deea);--line:light-dark(#9fb0c6,#4a5a70)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Family shopping list</h1><button id="size" class="hb" type="button" aria-pressed="false" aria-label="Larger text">A+</button><button id="who" class="hb" type="button">Who are you?</button></div>
+  <div class="count" aria-live="polite"><span id="big">–</span><span id="sub">loading the list…</span></div>
+  <div class="bar" role="progressbar" aria-label="Shopping progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><div id="fill"></div></div>
+</header>
+<main>
+  <div id="note" role="status"></div>
+  <div id="say" class="sr" aria-live="polite"></div>
+  <section id="v-rem" aria-label="Remaining items"></section>
+  <section id="v-plan" hidden aria-label="Plan the shop">
+    <p class="hint">Tick what you need this shop. Ticked items appear on the Remaining list for everyone.</p>
+    <div class="tools"><label class="sr" for="q">Search items</label><input id="q" type="search" placeholder="Search items" autocomplete="off"></div>
+    <div id="plist"></div>
+    <div class="tools"><button class="btn alt" id="edit" type="button" aria-pressed="false">Remove items from the catalogue…</button></div>
+  </section>
+  <section id="v-bask" hidden aria-label="Basket"></section>
+</main>
+<button id="fab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add items</button>
+<nav aria-label="Views">
+  <button data-v="rem" aria-current="page" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>Remaining</button>
+  <button data-v="plan" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Plan</button>
+  <button data-v="bask" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5zM8 9l4-6 4 6"/></svg>Basket</button>
+</nav>
+<div id="add" class="sheet" role="dialog" aria-modal="true" aria-labelledby="addh"><div class="card">
+  <h3 id="addh">Add items</h3>
+  <p id="addp">Type what you need, or tap the microphone on your keyboard to speak, like “milk, two lemons and birthday candles”.</p>
+  <div class="say" style="display:block">
+    <label class="sr" for="words">Items to add</label>
+    <textarea id="words" placeholder="milk, eggs, birthday candles…"></textarea>
+  </div>
+  <div id="partial" aria-live="polite"></div>
+  <div class="acts"><button id="check" class="btn" type="button">Check items</button><button id="close" class="btn alt" type="button">Close</button></div>
+  <div id="prev" class="prev"></div>
+</div></div>
+<div id="pick" class="sheet" role="dialog" aria-modal="true" aria-labelledby="pickh"><div class="card"><h3 id="pickh">Who's shopping?</h3><p>Pick your name so others can see what you've ticked.</p><div class="names" id="names"></div></div></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {initializeFirestore,persistentLocalCache,collection,doc,onSnapshot,updateDoc,setDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const firebaseConfig=/*CONFIG*/null;
+const LIST="lists/fam-5128db02c865/items";
+{
+const PEOPLE=["Jerry","Jane","Grace","Arthur"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PICS=[["pineapple","🍍"],["freezer bag","🧊"],["chocolate spread","🍫"],["hot chocolate","☕"],["peanut butter","🥜"],["sweet potato","🍠"],["black pepper","🧂"],["fish finger","🐟"],["rice cake","🍘"],["ice cream","🍨"],["cream cheese","🧀"],["salad cream","🥗"],["cranberry","🍒"],["crisps","🥔"],["juice","🧃"],["chopped","🥫"],["passata","🥫"],["cereal","🥣"],["kitchen roll","🧻"],["toilet","🧻"],["foil","📦"],["washing-up","🧽"],["washing up","🧽"],["shampoo","🧴"],["firelighter","🔥"],["toothpaste","🪥"],["toothbrush","🪥"],["sauce","🥫"],["ketchup","🍅"],["mayonnaise","🥚"],["mustard","🌭"],["pesto","🌿"],["gravy","🥫"],["oil","🫒"],["vinegar","🍶"],
+["apple","🍎"],["banana","🍌"],["orange","🍊"],["satsuma","🍊"],["mandarin","🍊"],["pear","🍐"],["grape","🍇"],["strawberr","🍓"],["blueberr","🫐"],["raspberr","🍓"],["berr","🫐"],["lemon","🍋"],["lime","🍋"],["melon","🍈"],["kiwi","🥝"],["avocado","🥑"],
+["potato","🥔"],["onion","🧅"],["scallion","🧅"],["leek","🧅"],["carrot","🥕"],["parsnip","🥕"],["garlic","🧄"],["broccoli","🥦"],["cauliflower","🥦"],["mixed veg","🥦"],["pepper","🫑"],["mushroom","🍄"],["courgette","🥒"],["cucumber","🥒"],["tomato","🍅"],["lettuce","🥬"],["spinach","🥬"],["celery","🥬"],["salad","🥗"],["ginger","🫚"],["herb","🌿"],
+["bagel","🥯"],["wrap","🌯"],["pitta","🫓"],["croissant","🥐"],["pastry","🥐"],["crumpet","🥞"],["bread","🍞"],["pan","🍞"],["roll","🍞"],
+["turkey","🦃"],["chicken","🍗"],["beef","🥩"],["steak","🥩"],["mince","🥩"],["lamb","🍖"],["pork","🍖"],["ham","🍖"],["sausage","🌭"],["pudding","🌭"],["rasher","🥓"],
+["salmon","🐟"],["cod","🐟"],["hake","🐟"],["tuna","🐟"],["prawn","🦐"],["fish","🐟"],
+["milk","🥛"],["butter","🧈"],["spread","🧈"],["egg","🥚"],["cheddar","🧀"],["mozzarella","🧀"],["parmesan","🧀"],["brie","🧀"],["cheese","🧀"],["yogurt","🥛"],["cream","🥛"],["crème","🥛"],
+["cornflake","🥣"],["porridge","🥣"],["granola","🥣"],["muesli","🥣"],["jam","🍓"],["marmalade","🍊"],["honey","🍯"],
+["spaghetti","🍝"],["pasta","🍝"],["noodle","🍜"],["rice","🍚"],["couscous","🍚"],["bean","🫘"],["chickpea","🫘"],["soup","🥫"],["stock","🥫"],["flour","🌾"],["sugar","🍬"],["sweetcorn","🌽"],["corn","🌽"],["soy","🥢"],
+["salt","🧂"],["paprika","🌶️"],["chilli","🌶️"],["cumin","🌿"],["curry","🍛"],["cinnamon","🌿"],["oregano","🌿"],["basil","🌿"],
+["peas","🟢"],["chips","🍟"],["pizza","🍕"],
+["biscuit","🍪"],["toblerone","🍫"],["chocolate","🍫"],["cracker","🍘"],["pretzel","🥨"],["walnut","🌰"],["nut","🥜"],["tea","🍵"],["coffee","☕"],["squash","🧃"],["water","💧"],["drink","🥤"],
+["dishwasher","🍽️"],["laundry","🧺"],["detergent","🧺"],["softener","🧺"],["bleach","🧴"],["spray","🧴"],["cleaner","🧴"],["sponge","🧽"],["bag","🗑️"],["kitchen roll","🧻"],["foil","📦"],["cling","📦"],["bulb","💡"],["batter","🔋"],["candle","🕯️"],
+["toilet","🧻"],["tissue","🤧"],["shower","🚿"],["soap","🧼"],["hand wash","🧼"],["conditioner","🧴"],["deodorant","🧴"],["razor","🪒"],["cotton","☁️"],["paracetamol","💊"],["plaster","🩹"]];
+const SECPIC={"Fruit":"🍎","Vegetables & salad":"🥕","Bakery":"🍞","Meat & poultry":"🥩","Fish":"🐟","Dairy & eggs":"🥛","Breakfast":"🥣","Pasta, rice & tins":"🥫","Condiments & sauces":"🫙","Herbs & spices":"🌿","Frozen":"🧊","Snacks & drinks":"🍿","Cleaning & household":"🧽","Toiletries & health":"🧴","Other":"🛒"};
+const SECKW={"Fruit":"apple banana orange satsuma mandarin clementine pear grape berr lemon lime melon pineapple kiwi avocado mango plum peach nectarine cherr fig date","Vegetables & salad":"potato onion scallion leek carrot parsnip garlic broccoli cauliflower pepper mushroom courgette cucumber tomato lettuce spinach celery salad ginger herb cabbage sprout turnip beetroot kale corn on","Bakery":"bread pan roll bagel wrap pitta croissant crumpet scone muffin cake brioche baguette","Meat & poultry":"turkey chicken beef steak mince lamb pork ham sausage pudding rasher bacon gammon duck chop burger","Fish":"salmon cod hake tuna prawn fish mackerel haddock","Dairy & eggs":"milk butter egg cheese cheddar brie mozzarella parmesan yogurt yoghurt cream custard","Breakfast":"cereal cornflake porridge granola muesli jam marmalade honey","Pasta, rice & tins":"pasta spaghetti rice noodle couscous bean chickpea tin soup stock flour sugar baking icing yeast lentil","Condiments & sauces":"sauce ketchup mayo mustard pesto gravy oil vinegar relish chutney dressing","Herbs & spices":"salt pepper paprika chilli cumin curry cinnamon oregano basil thyme nutmeg spice","Frozen":"frozen ice chips pizza peas pastry","Snacks & drinks":"crisp biscuit chocolate toblerone sweet cracker pretzel nut walnut popcorn tea coffee juice squash water drink wine beer cola","Cleaning & household":"wash dishwasher laundry detergent softener bleach spray clean sponge bag roll foil cling bulb batter firelighter candle match fuel","Toiletries & health":"toilet tissue toothpaste toothbrush shampoo conditioner shower soap deodorant razor cotton paracetamol plaster vitamin sun cream nappies wipes"};
+const picCache=new Map();
+function pic(it){const k=it.n+"|"+it.s;if(picCache.has(k))return picCache.get(k);const n=it.n.toLowerCase();let e=null;
+  for(const [w,p] of PICS)if(n.includes(w)){e=p;break}
+  e=e||SECPIC[it.s]||"🛒";picCache.set(k,e);return e}
+const tile=(it,ok)=>`<span class="pic${ok?" ok":""}" aria-hidden="true">${pic(it)}</span>`;
+
+let me=null,bigText=false;try{me=localStorage.getItem("shop.me");bigText=localStorage.getItem("shop.big")==="1"}catch(e){}
+let view="rem",items=[],db=null,col=null,editing=false,readOnly=false,dict=null,sample=null,listening=false;
+const openSecs=new Set();
+function say(t){const s=$("#say");s.textContent="";setTimeout(()=>s.textContent=t,50)}
+function applySize(){document.documentElement.classList.toggle("big",bigText);$("#size").setAttribute("aria-pressed",bigText);$("#size").setAttribute("aria-label",bigText?"Normal text size":"Larger text")}
+applySize();
+$("#size").addEventListener("click",()=>{bigText=!bigText;try{localStorage.setItem("shop.big",bigText?"1":"0")}catch(e){}applySize()});
+
+let lastFocus=null;
+function openSheet(id,focus){lastFocus=document.activeElement;$(id).classList.add("on");setTimeout(()=>($(focus)||$(id).querySelector("button")).focus(),30)}
+function closeSheet(id){$(id).classList.remove("on");if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){for(const s of document.querySelectorAll(".sheet.on")){if(s.id==="pick"&&!me)continue;closeSheet("#"+s.id)}}});
+
+function setMe(n){me=n;try{localStorage.setItem("shop.me",n)}catch(e){}$("#who").textContent=n;closeSheet("#pick")}
+$("#names").innerHTML=PEOPLE.map(p=>`<button type="button" data-n="${p}" aria-pressed="false">${p}</button>`).join("");
+$("#names").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMe(b.dataset.n)});
+$("#who").addEventListener("click",()=>{for(const b of document.querySelectorAll("#names button"))b.setAttribute("aria-pressed",b.dataset.n===me);openSheet("#pick")});
+if(me)$("#who").textContent=me;else openSheet("#pick");
+
+function note(t){const n=$("#note");n.textContent=t||"";n.classList.toggle("on",!!t)}
+function sections(){const m=new Map();for(const it of items){if(!m.has(it.s))m.set(it.s,{name:it.s,so:it.so??99,list:[]});m.get(it.s).list.push(it)}
+  const a=[...m.values()].sort((x,y)=>x.so-y.so||x.name.localeCompare(y.name));for(const s of a)s.list.sort((x,y)=>(x.io??999)-(y.io??999)||x.n.localeCompare(y.n));return a}
+const when=i=>i.at?" at "+new Date(i.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+
+function render(){
+  const need=items.filter(i=>i.need),left=need.filter(i=>!i.got),got=need.filter(i=>i.got);
+  $("#big").textContent=left.length;
+  $("#sub").textContent=need.length?`left to buy · ${got.length} of ${need.length} in the basket`:"nothing on the list yet";
+  const pct=need.length?Math.round(got.length/need.length*100):0;
+  $("#fill").style.width=pct+"%";$("#pbar").setAttribute("aria-valuenow",pct);
+  const secs=sections();
+  const g=got.slice().sort((a,b)=>(b.at||0)-(a.at||0));
+  const strip=g.length?`<div class="got" role="img" aria-label="Got so far: ${esc(g.map(i=>i.n).join(", "))}"><b aria-hidden="true">Got so far (${g.length})</b>${g.map(i=>`<span class="pic ok" title="${esc(i.n)}${i.by?" – "+esc(i.by):""}" aria-hidden="true">${pic(i)}</span>`).join("")}</div>`:"";
+  let h="";
+  for(const s of secs){const l=s.list.filter(i=>i.need&&!i.got);if(!l.length)continue;
+    h+=`<h2>${esc(s.name)}<span aria-label="${l.length} left">${l.length}</span></h2><div class="list" role="list">`+l.map(i=>`<button type="button" class="row" role="listitem" data-tick="${esc(i.id)}" aria-label="${esc(i.n)}. Tap to tick off">${tile(i)}<span class="nm">${esc(i.n)}</span><span class="box" aria-hidden="true"></span></button>`).join("")+`</div>`}
+  if(!h)h=need.length?`<div class="done"><b>All done!</b><p>Everything is in the basket. Open Basket and press Start next shop when you're home.</p></div>`
+    :`<div class="done"><b>List is empty</b><p>Tap Add items to say or type what you need, or tick things in Plan.</p></div>`;
+  $("#v-rem").innerHTML=strip+h;
+  const q=$("#q").value.trim().toLowerCase();
+  let p="";
+  for(const s of secs){const l=q?s.list.filter(i=>i.n.toLowerCase().includes(q)):s.list;if(!l.length)continue;
+    const n=s.list.filter(i=>i.need).length;
+    p+=`<details data-s="${esc(s.name)}"${(q||openSecs.has(s.name))?" open":""}><summary><span class="pic" aria-hidden="true">${SECPIC[s.name]||"🛒"}</span>${esc(s.name)}<span class="c">${n?n+" needed":""}</span></summary>`+
+    l.map(i=>`<div class="wrap"><button type="button" class="row${i.need?" on":""}" data-need="${esc(i.id)}" aria-pressed="${!!i.need}" aria-label="${esc(i.n)}, ${i.need?"on the list":"not on the list"}">${tile(i,i.got)}<span class="nm">${esc(i.n)}${i.got?'<br><span class="meta">in basket</span>':""}</span><span class="box" aria-hidden="true"></span></button>${editing?`<button type="button" class="del" data-del="${esc(i.id)}" aria-label="Remove ${esc(i.n)} from the catalogue">×</button>`:""}</div>`).join("")+`</details>`}
+  $("#plist").innerHTML=p||`<p class="hint">${q?"No items match.":"No items yet."}</p>`;
+  $("#v-bask").innerHTML=(g.length?`<h2>In the basket<span>${g.length}</span></h2><div class="list" role="list">`+g.map(i=>`<div class="wrap" role="listitem"><div class="row" style="cursor:default">${tile(i,true)}<span class="nm">${esc(i.n)}<br><span class="meta">${esc(i.by||"")}${when(i)}</span></span></div><button type="button" class="undo" data-undo="${esc(i.id)}" aria-label="Undo ${esc(i.n)}">Undo</button></div>`).join("")+`</div>`
+    :`<div class="done"><b>Basket is empty</b><p>Items appear here, with their pictures, as they're ticked off.</p></div>`)+
+    `<button type="button" class="btn big" id="reset">Start next shop</button><p class="hint">Clears the basket. Anything not bought stays on the list.</p>`;
+}
+
+const RO="The list can't be changed right now. Check your signal and try again.";
+async function write(id,data){
+  if(!col){note("Still connecting to the shared list…");return false}
+  if(readOnly){note(RO);return false}
+  try{await col.doc(id).update(data);return true}
+  catch(e){if(e&&e.code==="invalid_argument"){readOnly=true;note(RO)}else note("Couldn't save that. Check your signal and try again.");return false}
+}
+
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-tick],[data-need],[data-undo],[data-del],#reset,nav button,#edit");if(!t)return;
+  if(t.matches("nav button")){view=t.dataset.v;for(const b of document.querySelectorAll("nav button"))b.toggleAttribute("aria-current",b===t),b===t&&b.setAttribute("aria-current","page");
+    for(const v of["rem","plan","bask"])$("#v-"+v).hidden=v!==view;scrollTo(0,0);return}
+  if(t.id==="edit"){editing=!editing;t.setAttribute("aria-pressed",editing);t.textContent=editing?"Done removing":"Remove items from the catalogue…";render();return}
+  if(!me){openSheet("#pick");return}
+  if(t.dataset.tick){const it=items.find(i=>i.id===t.dataset.tick);t.classList.add("gone");t.disabled=true;
+    const ok=await write(t.dataset.tick,{got:true,by:me,at:Date.now()});if(!ok){t.classList.remove("gone");t.disabled=false}else if(it)say(it.n+" ticked off");return}
+  if(t.dataset.need){const it=items.find(i=>i.id===t.dataset.need);if(!it)return;t.classList.toggle("on");
+    if(await write(it.id,it.need?{need:false,got:false}:{need:true,got:false}))say(it.n+(it.need?" removed from":" added to")+" the list");return}
+  if(t.dataset.undo){const it=items.find(i=>i.id===t.dataset.undo);if(await write(t.dataset.undo,{got:false,by:"",at:0})&&it)say(it.n+" back on the list");return}
+  if(t.dataset.del){if(readOnly||!col){note(RO);return}try{await col.doc(t.dataset.del).delete()}catch(err){note("Couldn't remove that item.")}return}
+  if(t.id==="reset"){
+    if(t.dataset.sure!=="1"){t.dataset.sure="1";t.textContent="Tap again to clear the basket";return}
+    t.disabled=true;t.textContent="Clearing…";
+    for(const it of items.filter(i=>i.got)){const ok=await write(it.id,{need:false,got:false,by:"",at:0});if(!ok)break}
+    say("Basket cleared");render();
+  }
+});
+$("#plist").addEventListener("toggle",e=>{const d=e.target;if(d.tagName!=="DETAILS"||$("#q").value)return;d.open?openSecs.add(d.dataset.s):openSecs.delete(d.dataset.s)},true);
+$("#q").addEventListener("input",render);
+
+// ---------- Add items by voice or typing ----------
+const FILLER=new Set("we i need needs some a an the more of please add get also buy want to on list our my and few couple bit".split(" "));
+const NUMW=new Set("one two three four five six seven eight nine ten dozen half 1 2 3 4 5 6 7 8 9 10 12 bag bags bottle bottles pack packs packet packets box boxes tin tins jar jars carton cartons loaf loaves bunch bunches kg kilo litre litres large small big".split(" "));
+const norm=w=>w.toLowerCase().replace(/[^a-zà-ÿ0-9' -]/g,"").replace(/'s$/,"");
+const sing=w=>w.length>3?w.replace(/(ies)$/,"y").replace(/(oes|ches|shes|sses|xes)$/,m=>m.slice(0,-2)).replace(/([^s])s$/,"$1"):w;
+const key=s=>s.toLowerCase().split(/[\s-]+/).map(norm).filter(Boolean).map(sing).join(" ");
+function guessSection(name){const n=name.toLowerCase();let best=null;
+  for(const [sec,kw] of Object.entries(SECKW))for(const w of kw.split(" "))if(w&&n.includes(w)&&(!best||w.length>best[1]))best=[sec,w.length];
+  return best?best[0]:"Other"}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function parse(text){
+  const cat=new Map();for(const it of items)cat.set(key(it.n),it);
+  const maxN=6,out=[],seen=new Set();
+  const chunks=text.replace(/\n/g,",").split(/[,;.]+/);
+  for(const ch of chunks){
+    const words=ch.trim().split(/\s+/).map(norm).filter(Boolean);
+    let buf=[];
+    const flush=()=>{const w=buf.filter(x=>!FILLER.has(x)&&!NUMW.has(x));buf=[];if(!w.length)return;const nm=cap(w.join(" "));const k=key(nm);if(seen.has(k))return;seen.add(k);
+      let hit=cat.get(k);
+      if(!hit){const ws=" "+k+" ";const c=[...cat.entries()].filter(([ck])=>(" "+ck+" ").includes(ws));if(c.length===1)hit=c[0][1]}
+      if(hit){const hk=key(hit.n);if(seen.has(hk))return;seen.add(hk)}
+      out.push(hit?{name:hit.n,item:hit}:{name:nm,sec:guessSection(nm)})};
+    for(let i=0;i<words.length;){
+      let m=null,len=0;
+      for(let n=Math.min(maxN,words.length-i);n>0;n--){const k=words.slice(i,i+n).map(sing).join(" ");if(cat.has(k)){m=cat.get(k);len=n;break}}
+      if(m){flush();const k=key(m.n);if(!seen.has(k)){seen.add(k);out.push({name:m.n,item:m})}i+=len;continue}
+      if(words[i]==="and"||words[i]==="&"){flush();i++;continue}
+      buf.push(words[i]);i++;
+    }
+    flush();
+  }
+  return out;
+}
+let pending=[];
+function secOptions(sel){const names=[...new Set([...sections().map(s=>s.name),...Object.keys(SECPIC)])];
+  return names.map(n=>`<option${n===sel?" selected":""}>${esc(n)}</option>`).join("")}
+function showPreview(){
+  const box=$("#prev");
+  if(!pending.length){box.innerHTML=`<p class="hint">I couldn't pick out any items. Try “milk, eggs and bread”.</p>`;return}
+  const nNew=pending.filter(p=>!p.item).length;
+  box.innerHTML=`<h2 style="margin-left:0">Check these<span>${pending.length}</span></h2>`+pending.map((p,i)=>{
+    const it=p.item||{n:p.name,s:p.sec};
+    const tag=p.item?(p.item.need&&!p.item.got?'<span class="tag">already on the list</span>':'<span class="tag">from the catalogue</span>'):'<span class="tag new">new: will be saved to the catalogue</span>';
+    return `<div class="prow">${tile(it)}<span class="nm">${esc(p.name)}</span>${tag}<button type="button" class="x" data-rm="${i}" aria-label="Don't add ${esc(p.name)}">×</button>${p.item?"":`<label class="sr" for="ps${i}">Section for ${esc(p.name)}</label><select id="ps${i}" data-sec="${i}">${secOptions(p.sec)}</select>`}</div>`}).join("")+
+    `<div class="acts"><button id="go" class="btn" type="button">Add ${pending.length} to the list</button></div>`+(sample?`<p class="hint" id="aihint">Double-checking with Claude…</p>`:"");
+}
+$("#prev").addEventListener("change",e=>{const s=e.target.closest("[data-sec]");if(s)pending[+s.dataset.sec].sec=s.value});
+$("#prev").addEventListener("click",async e=>{
+  const rm=e.target.closest("[data-rm]");if(rm){pending.splice(+rm.dataset.rm,1);showPreview();return}
+  if(e.target.id!=="go")return;
+  if(!me){openSheet("#pick");return}
+  if(!col||readOnly){note(RO);return}
+  const go=e.target;go.disabled=true;go.textContent="Adding…";
+  let added=0,saved=0;
+  for(const p of pending){
+    try{
+      if(p.item){if(!(p.item.need&&!p.item.got)){if(await write(p.item.id,{need:true,got:false,by:"",at:0}))added++}else added++}
+      else{const ex=items.find(i=>i.s===p.sec);const so=ex?ex.so:(Object.keys(SECPIC).indexOf(p.sec)>=0?Object.keys(SECPIC).indexOf(p.sec):99);
+        const id="i-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+        await col.doc(id).set({n:p.name,s:p.sec,so,io:999,need:true,got:false,by:"",at:0,addedBy:me});added++;saved++}
+    }catch(err){if(err&&err.code==="invalid_argument"){readOnly=true;note(RO);break}}
+  }
+  const msg=`Added ${added} item${added===1?"":"s"} to the list`+(saved?`, ${saved} new to the catalogue`:"");
+  pending=[];$("#words").value="";$("#prev").innerHTML=`<p class="hint" role="status">${esc(msg)}.</p>`;say(msg);
+});
+let aiCtl=null;
+async function aiParse(text){
+  if(!sample||!text.trim())return;
+  aiCtl?.abort();const ctl=aiCtl=new AbortController();
+  const secs=[...new Set([...sections().map(s=>s.name),...Object.keys(SECPIC)])];
+  const names=items.map(i=>i.n);
+  try{
+    const r=await sample.json(`A family is adding things to a shared shopping list by voice. Split what they said into separate grocery items (ignore filler words and quantities like "two" or "a bag of"; keep multi-word products such as "salt and vinegar crisps" or "brandy butter" together). For each item, if it is the same product as one in the catalogue, give the catalogue name exactly; otherwise give a tidy new name (Irish/UK English, capital first letter) and pick the best section.\nSections: ${JSON.stringify(secs)}\nCatalogue: ${JSON.stringify(names)}\nThey said: ${JSON.stringify(text.slice(0,1500))}\nReply with only a JSON array of {"name": string, "catalogue": exact catalogue name or null, "section": one of the sections}.`,{modelTier:"quick",signal:ctl.signal});
+    if(ctl.signal.aborted||!Array.isArray(r)||!r.length)return;
+    const byName=new Map(items.map(i=>[i.n,i]));const out=[],seen=new Set();
+    for(const x of r){if(!x||typeof x.name!=="string")continue;
+      const hit=typeof x.catalogue==="string"?byName.get(x.catalogue):null;
+      const nm=hit?hit.n:cap(x.name.trim().slice(0,60));if(!nm||seen.has(nm.toLowerCase()))continue;seen.add(nm.toLowerCase());
+      out.push(hit?{name:hit.n,item:hit}:{name:nm,sec:secs.includes(x.section)?x.section:guessSection(nm)})}
+    if(out.length&&$("#add").classList.contains("on")&&$("#words").value===text){pending=out;showPreview()}
+  }catch(e){if(e&&(e.code==="not_granted"||e.code==="sampling_disabled"||e.code==="capability_disabled"))sample=null}
+  finally{const h=$("#aihint");if(h&&aiCtl===ctl)h.remove()}
+}
+$("#check").addEventListener("click",async()=>{
+  pending=parse($("#words").value);showPreview();aiParse($("#words").value);
+});
+$("#fab").addEventListener("click",()=>{$("#prev").innerHTML="";openSheet("#add","#words")});
+$("#close").addEventListener("click",()=>{closeSheet("#add")});
+render();
+(async()=>{
+  const timer=setTimeout(()=>note("Can't reach the shared list yet. Check your signal; it will update by itself."),10000);
+  if(!firebaseConfig){clearTimeout(timer);$("#sub").textContent="not connected yet";note("This app isn't connected to its database yet.");return}
+  let fs;
+  try{const app=initializeApp(firebaseConfig);fs=initializeFirestore(app,{localCache:persistentLocalCache()})}
+  catch(e){try{fs=initializeFirestore(initializeApp(firebaseConfig,"b"),{})}catch(e2){clearTimeout(timer);note("Couldn't start the shared list.");return}}
+  const ref=id=>doc(fs,LIST,id);
+  col={doc:id=>({update:d=>updateDoc(ref(id),d),set:d=>setDoc(ref(id),d),delete:()=>deleteDoc(ref(id))})};
+  let seeding=false;
+  onSnapshot(collection(fs,LIST),{includeMetadataChanges:true},async snap=>{
+    items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(i=>i.n);
+    if(!snap.metadata.fromCache){clearTimeout(timer);note("")}
+    if(!snap.metadata.fromCache&&snap.empty&&!seeding){seeding=true;
+      try{const seed=await (await fetch("seed.json",{cache:"no-store"})).json();const b=writeBatch(fs);for(const [id,d] of Object.entries(seed))b.set(ref(id),d);await b.commit()}
+      catch(e){note("Couldn't load the starting list.")}}
+    render();
+  },err=>{clearTimeout(timer);note("Lost connection to the shared list. Close and reopen the app.")});
+})();
+}
+</script>
+</body>
+</html>
