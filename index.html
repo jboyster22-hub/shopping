@@ -60,6 +60,8 @@ h2 span{background:var(--tile);color:var(--blue2);border-radius:99px;padding:0 9
 .got{display:flex;flex-wrap:wrap;gap:8px;margin:14px 2px 0;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px}
 .got b{width:100%;font-size:.85em;color:var(--mute)}
 .got .pic{width:40px;height:40px;font-size:23px}
+.pic img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;background:#fff}
+.pic.big{width:56px;height:56px}
 .done{text-align:center;padding:40px 16px;background:var(--card);border-radius:16px;border:1px solid var(--line);margin-top:14px}
 .done b{display:block;font-size:1.7em;font-weight:800;color:var(--blue2)}
 .done p{color:var(--mute);margin-bottom:0}
@@ -177,7 +179,36 @@ const picCache=new Map();
 function pic(it){const k=it.n+"|"+it.s;if(picCache.has(k))return picCache.get(k);const n=it.n.toLowerCase();let e=null;
   for(const [w,p] of PICS)if(n.includes(w)){e=p;break}
   e=e||SECPIC[it.s]||"🛒";picCache.set(k,e);return e}
-const tile=(it,ok)=>`<span class="pic${ok?" ok":""}" aria-hidden="true">${pic(it)}</span>`;
+// ---------- Product photos (from Wikipedia/Wikimedia Commons) ----------
+const TITLES={"Apples": "Apple", "Avocados": "Avocado", "Baby potatoes": "New potatoes", "Bagels": "Bagel", "Baked beans": "Baked beans", "Balsamic vinegar": "Balsamic vinegar", "Bananas": "Banana", "Basil": "Basil", "Bathroom cleaner": "Cleaning agent", "Batteries": "AA battery", "Beef mince": "Ground beef", "Biscuits": "Biscuit", "Black bags": "Bin bag", "Black pepper": "Black pepper", "Bleach": "Bleach", "Blueberries": "Blueberry", "Brie": "Brie", "Broccoli": "Broccoli", "Brown bread": "Brown bread", "Brown rice": "Brown rice", "Brown sauce": "Brown sauce", "Butter": "Butter", "Carrots": "Carrot", "Cauliflower": "Cauliflower", "Celery": "Celery", "Cheddar": "Cheddar cheese", "Cherry tomatoes": "Cherry tomato", "Chicken breasts": "Chicken as food", "Chicken thighs": "Chicken as food", "Chickpeas": "Chickpea", "Chilli flakes": "Crushed red pepper", "Chips": "French fries", "Chocolate": "Chocolate", "Chocolate spread": "Chocolate spread", "Chopped tomatoes": "Canned tomato", "Cinnamon": "Cinnamon", "Cling film": "Plastic wrap", "Cod or hake": "Cod as food", "Coffee": "Coffee", "Conditioner": "Hair conditioner", "Cornflakes": "Corn flakes", "Cotton pads": "Cotton pad", "Courgettes": "Zucchini", "Couscous": "Couscous", "Crackers": "Cracker (food)", "Cranberry sauce": "Cranberry sauce", "Cream": "Cream", "Cream cheese": "Cream cheese", "Crisps": "Potato chip", "Croissants": "Croissant", "Crumpets": "Crumpet", "Crème fraîche": "Crème fraîche", "Cucumber": "Cucumber", "Cumin": "Cumin", "Curry powder": "Curry powder", "Curry sauce": "Curry sauce", "Deodorant": "Deodorant", "Dishwasher tablets": "Dishwasher detergent", "Eggs": "Egg as food", "Fabric softener": "Fabric softener", "Firelighters": "Firelighter", "Fish fingers": "Fish finger", "Flour": "Flour", "Freezer bags": "Zipper storage bag", "Fresh herbs": "Herb", "Frozen berries": "Berry", "Frozen chicken": "Chicken nugget", "Frozen peas": "Pea", "Fruit yogurts": "Yogurt", "Garlic": "Garlic", "Garlic powder": "Garlic powder", "Ginger": "Ginger", "Granola": "Granola", "Grapes": "Grape", "Gravy granules": "Gravy", "Ham": "Ham", "Ham slices": "Ham", "Hand wash": "Liquid soap", "Honey": "Honey", "Hot chocolate": "Hot chocolate", "Ice cream": "Ice cream", "Icing sugar": "Powdered sugar", "Jam": "Fruit preserves", "Ketchup": "Ketchup", "Kidney beans": "Kidney bean", "Kitchen roll": "Paper towel", "Kiwis": "Kiwifruit", "Ladies fingers": "Ladyfinger (biscuit)", "Lamb": "Lamb and mutton", "Laundry detergent": "Laundry detergent", "Leeks": "Leek", "Lemons": "Lemon", "Lettuce": "Lettuce", "Light bulbs": "Incandescent light bulb", "Limes": "Lime (fruit)", "Low-fat milk": "Skimmed milk", "Mandarins": "Mandarin orange", "Marmalade": "Marmalade", "Mayonnaise": "Mayonnaise", "Melon": "Melon", "Milk": "Milk", "Mixed herbs": "Herbes de Provence", "Mixed veg": "Mixed vegetables", "Mozzarella": "Mozzarella", "Muesli": "Muesli", "Multi-surface spray": "Spray bottle", "Mushrooms": "Agaricus bisporus", "Mustard": "Mustard (condiment)", "Natural yogurt": "Yogurt", "Noodles": "Noodle", "Nuts": "Mixed nuts", "Olive oil": "Olive oil", "Onions": "Onion", "Orange juice": "Orange juice", "Oranges": "Orange (fruit)", "Oregano": "Oregano", "Paprika": "Paprika", "Paracetamol": "Paracetamol", "Parmesan": "Parmigiano Reggiano", "Parsnips": "Parsnip", "Passata": "Tomato purée", "Pasta": "Pasta", "Pasta sauce": "Tomato sauce", "Peanut butter": "Peanut butter", "Pears": "Pear", "Peppers": "Bell pepper", "Pesto": "Pesto", "Phyllo pastry": "Filo", "Pineapple": "Pineapple", "Pitta bread": "Pita", "Pizza": "Pizza", "Plasters": "Adhesive bandage", "Pork chops": "Pork chop", "Porridge oats": "Rolled oats", "Potatoes": "Potato", "Prawns": "Prawn", "Pretzels": "Pretzel", "Puddings": "Black pudding", "Rashers": "Back bacon", "Raspberries": "Raspberry", "Razors": "Safety razor", "Red onions": "Red onion", "Rice": "Rice", "Rice cakes": "Puffed rice cakes", "Rolls": "Bread roll", "Salad bag": "Salad", "Salad cream": "Salad cream", "Salmon fillets": "Salmon as food", "Salt": "Salt", "Salt and vinegar crisps": "Salt and vinegar chips", "Satsumas": "Satsuma mandarin", "Sausages": "Sausage", "Scallions": "Scallion", "Shampoo": "Shampoo", "Shower gel": "Shower gel", "Sliced pan": "Sliced bread", "Smoked paprika": "Paprika", "Smoked salmon": "Smoked salmon", "Soap": "Soap", "Soft drinks": "Soft drink", "Soup": "Soup", "Soy sauce": "Soy sauce", "Spaghetti": "Spaghetti", "Sparkling water": "Carbonated water", "Spiced beef": "Spiced beef", "Spinach": "Spinach", "Sponges": "Sponge (tool)", "Spread": "Margarine", "Squash": "Squash (drink)", "Steak": "Steak", "Stewing beef": "Beef stew", "Stock cubes": "Bouillon cube", "Stock pots": "Stock (food)", "Strawberries": "Strawberry", "Sugar": "Sugar", "Sweet chilli sauce": "Sweet chili sauce", "Sweet potatoes": "Sweet potato", "Sweetcorn": "Sweet corn", "Tea bags": "Tea bag", "Tin foil": "Aluminium foil", "Tinned tuna": "Canned tuna", "Tissues": "Facial tissue", "Toblerone chocolate": "Toblerone", "Toilet roll": "Toilet paper", "Tomatoes": "Tomato", "Toothbrushes": "Toothbrush", "Toothpaste": "Toothpaste", "Toothpaste pump": "Toothpaste", "Turkey": "Turkey as food", "Turkey slices": "Turkey ham", "Vegetable oil": "Vegetable oil", "Vinegar": "Vinegar", "Walnuts": "Walnut", "Washing-up liquid": "Dishwashing liquid", "Wheat biscuit cereal": "Weet-Bix", "White sauce": "Béchamel sauce", "Whole chicken": "Roast chicken", "Window cleaner": "Glass cleaner", "Wraps": "Tortilla", "Whipping cream": "Whipped cream", "Raspberry jam": "Fruit preserves", "Chicken goujons": "Chicken fingers", "Fish goujons": "Fish finger", "Dips and nibbles": "Dipping sauce", "White sauce mix": "Béchamel sauce", "White cabbage": "Cabbage", "Chillies": "Chili pepper"};
+const PKEY="shop.photos.v1";let photos={};try{photos=JSON.parse(localStorage.getItem(PKEY)||"{}")}catch(e){}
+const wantPhoto=new Set();let photoBusy=false,photoTimer=null;
+function photoOf(n){const u=photos[n];return typeof u==="string"&&u.startsWith("https://upload.wikimedia.org/")?u:null}
+function savePhotos(){try{localStorage.setItem(PKEY,JSON.stringify(photos))}catch(e){}}
+const WAPI="https://en.wikipedia.org/w/api.php?format=json&origin=*&formatversion=2&prop=pageimages&piprop=thumbnail&pithumbsize=200&redirects=1";
+async function lookupTitles(names){
+  const t2n=new Map();for(const n of names){const t=TITLES[n]||n;if(!t2n.has(t))t2n.set(t,[]);t2n.get(t).push(n)}
+  const res=await (await fetch(WAPI+"&action=query&titles="+encodeURIComponent([...t2n.keys()].join("|")))).json();
+  const q=res.query||{},alias=new Map();for(const m of [...(q.normalized||[]),...(q.redirects||[])])alias.set(m.from,m.to);
+  const final=t=>{let x=t,i=0;while(alias.has(x)&&i++<4)x=alias.get(x);return x};
+  const pages=new Map((q.pages||[]).map(pg=>[pg.title,pg]));
+  for(const [t,ns] of t2n){const pg=pages.get(final(t));const u=pg&&pg.thumbnail&&pg.thumbnail.source;for(const n of ns)photos[n]=u||(TITLES[n]?"":null)}
+}
+async function lookupSearch(n){
+  const res=await (await fetch(WAPI+"&action=query&generator=search&gsrlimit=1&gsrsearch="+encodeURIComponent(n+" food"))).json();
+  const pg=res.query&&res.query.pages&&res.query.pages[0];photos[n]=(pg&&pg.thumbnail&&pg.thumbnail.source)||"";
+}
+async function fetchPhotos(){
+  if(photoBusy||!wantPhoto.size)return;photoBusy=true;
+  try{
+    const names=[...wantPhoto];wantPhoto.clear();
+    for(let i=0;i<names.length;i+=40)await lookupTitles(names.slice(i,i+40));
+    for(const n of names)if(photos[n]===null||photos[n]===undefined)await lookupSearch(n);
+    savePhotos();render();
+  }catch(e){}finally{photoBusy=false}
+}
+const tile=(it,ok)=>{const u=photoOf(it.n);if(u===null&&!(it.n in photos))wantPhoto.add(it.n);
+  return `<span class="pic${ok?" ok":""}" aria-hidden="true">${u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:pic(it)}</span>`};
 
 let me=null,bigText=false;try{me=localStorage.getItem("shop.me");bigText=localStorage.getItem("shop.big")==="1"}catch(e){}
 let view="rem",items=[],db=null,col=null,editing=false,readOnly=false,dict=null,sample=null,listening=false;
@@ -204,6 +235,9 @@ function sections(){const m=new Map();for(const it of items){if(!m.has(it.s))m.s
 const when=i=>i.at?" at "+new Date(i.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
 
 function render(){
+  try{renderInner()}finally{if(wantPhoto.size){clearTimeout(photoTimer);photoTimer=setTimeout(fetchPhotos,300)}}
+}
+function renderInner(){
   const need=items.filter(i=>i.need),left=need.filter(i=>!i.got),got=need.filter(i=>i.got);
   $("#big").textContent=left.length;
   $("#sub").textContent=need.length?`left to buy · ${got.length} of ${need.length} in the basket`:"nothing on the list yet";
@@ -211,7 +245,7 @@ function render(){
   $("#fill").style.width=pct+"%";$("#pbar").setAttribute("aria-valuenow",pct);
   const secs=sections();
   const g=got.slice().sort((a,b)=>(b.at||0)-(a.at||0));
-  const strip=g.length?`<div class="got" role="img" aria-label="Got so far: ${esc(g.map(i=>i.n).join(", "))}"><b aria-hidden="true">Got so far (${g.length})</b>${g.map(i=>`<span class="pic ok" title="${esc(i.n)}${i.by?" – "+esc(i.by):""}" aria-hidden="true">${pic(i)}</span>`).join("")}</div>`:"";
+  const strip=g.length?`<div class="got" role="img" aria-label="Got so far: ${esc(g.map(i=>i.n).join(", "))}"><b aria-hidden="true">Got so far (${g.length})</b>${g.map(i=>tile(i,true)).join("")}</div>`:"";
   let h="";
   for(const s of secs){const l=s.list.filter(i=>i.need&&!i.got);if(!l.length)continue;
     h+=`<h2>${esc(s.name)}<span aria-label="${l.length} left">${l.length}</span></h2><div class="list" role="list">`+l.map(i=>`<button type="button" class="row" role="listitem" data-tick="${esc(i.id)}" aria-label="${esc(i.n)}. Tap to tick off">${tile(i)}<span class="nm">${esc(i.n)}</span><span class="box" aria-hidden="true"></span></button>`).join("")+`</div>`}
