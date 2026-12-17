@@ -31,7 +31,9 @@ except Exception as e:
 
 os.makedirs("img", exist_ok=True)
 idx = json.load(open("img/index.json")) if os.path.exists("img/index.json") else {}
-todo = sorted(n for n in names if not (idx.get(n) and os.path.exists(idx[n])))
+for n in names:
+    if titles.get(n) == "": idx[n] = ""  # "" in titles.json = keep the cartoon
+todo = sorted(n for n in names if titles.get(n) != "" and not (idx.get(n) and os.path.exists(idx[n])))
 print(len(names), "items,", len(todo), "to look up")
 
 def thumb(n):
