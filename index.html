@@ -261,7 +261,7 @@ function renderInner(){
   $("#plist").innerHTML=p||`<p class="hint">${q?"No items match.":"No items yet."}</p>`;
   $("#v-bask").innerHTML=(g.length?`<h2>In the basket<span>${g.length}</span></h2><div class="list" role="list">`+g.map(i=>`<div class="wrap" role="listitem"><div class="row" style="cursor:default">${tile(i,true)}<span class="nm">${esc(i.n)}<br><span class="meta">${esc(i.by||"")}${when(i)}</span></span></div><button type="button" class="undo" data-undo="${esc(i.id)}" aria-label="Undo ${esc(i.n)}">Undo</button></div>`).join("")+`</div>`
     :`<div class="done"><b>Basket is empty</b><p>Items appear here, with their pictures, as they're ticked off.</p></div>`)+
-    `<button type="button" class="btn big" id="reset">Start next shop</button><p class="hint">Clears the basket. Anything not bought stays on the list.</p>`;
+    `<button type="button" class="btn big" id="reset">Start next shop</button><p class="hint">Clears the basket. Anything not bought stays on the list.</p><p class="hint" style="text-align:center;opacity:.6">App version 3 · photos</p>`;
 }
 
 const RO="The list can't be changed right now. Check your signal and try again.";
