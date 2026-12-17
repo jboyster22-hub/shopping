@@ -184,7 +184,7 @@ const TITLES={"Apples": "Apple", "Avocados": "Avocado", "Baby potatoes": "New po
 const PKEY="shop.photos.v2";let photos={};try{localStorage.removeItem("shop.photos.v1");const o=JSON.parse(localStorage.getItem(PKEY)||"{}");for(const k in o)if(typeof o[k]==="string"&&o[k].startsWith("https://upload.wikimedia.org/"))photos[k]=o[k]}catch(e){}
 let photoStat="starting";const wantPhoto=new Set();let photoBusy=false,photoTimer=null;
 let localPics={},localReady=false;fetch("img/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{localPics=j||{};localReady=true;wantPhoto.clear();photoStat="stored "+Object.values(localPics).filter(Boolean).length;try{render()}catch(e){}}).catch(()=>{localReady=true;try{render()}catch(e){}});
-function photoOf(n){if(localPics[n])return localPics[n];const u=photos[n];return typeof u==="string"&&u.startsWith("https://upload.wikimedia.org/")?u:null}
+function photoOf(n){if(n in localPics)return localPics[n]||null;const u=photos[n];return typeof u==="string"&&u.startsWith("https://upload.wikimedia.org/")?u:null}
 function savePhotos(){try{const o={};for(const k in photos)if(photoOf(k))o[k]=photos[k];localStorage.setItem(PKEY,JSON.stringify(o))}catch(e){}}
 const WAPI="https://en.wikipedia.org/w/api.php?format=json&origin=*&formatversion=2&prop=pageimages&piprop=thumbnail&pithumbsize=200&redirects=1";
 async function lookupTitles(names){
